@@ -6,6 +6,7 @@ import { LABELS } from './labels.js'
 import { displayOrder } from './order.js'
 import { preferences } from './preference.js'
 import { makeSettings } from './settings.js'
+import { makeShortcut } from './shortcut.js'
 import { defaultTabOrder, registerTabOrder } from './tab-order.js'
 
 const NS = 'dsh-plugin-tab-order'
@@ -20,17 +21,19 @@ export const inject = ['locale', 'slots']
 export function apply(ctx: Context): void {
   const store = preferences(() => window.localStorage)
   ctx.effect(() => ctx.locale.register(NS, LABELS), `${NS}: dictionaries`)
+  const t = ctx.locale.bind(NS)
+  const { Settings, Editor } = makeSettings(ctx, store, t)
   ctx.effect(() => {
     window.addEventListener('storage', store.onStorage)
     return () => window.removeEventListener('storage', store.onStorage)
   }, `${NS}: storage`)
   ctx.effect(() => ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
     name: 'plugins.bundle.config', key: `@miorin/${NS}`,
-  }, makeSettings(ctx, store, ctx.locale.bind(NS)))), `${NS}: settings`)
+  }, Settings)), `${NS}: settings`)
 
   // Lowest priority wins the single overlay cell. Unloading promotes the default adapter.
   ctx.effect(() => registerTabOrder(ctx.slots, -2000, function useArrange() {
     const layout = useSyncExternalStore(store.subscribe, store.getSnapshot)
     return useMemo(() => layout ? (ids: string[]) => displayOrder(layout, ids) : defaultTabOrder, [layout])
-  }), `${NS}: tab strip`)
+  }, makeShortcut(ctx.locale, t, Editor)), `${NS}: tab strip`)
 }

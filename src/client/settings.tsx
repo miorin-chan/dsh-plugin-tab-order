@@ -3,8 +3,8 @@ import type { TranslateNS } from '@deepseek-ai/dsh-client-locale/client'
 import type { PluginConfigViewProps } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
   type KeyboardEvent, type PointerEvent } from 'react'
-import { autoScroll, hitTest } from './drag.js'
-import { edgeAt, GAP, groups, move, step, validIds, type Layout, type Tab } from './order.js'
+import { autoScroll, followPointer, hitTest, placeRows } from './drag.js'
+import { edgeAt, GAP, groups, move, previewRows, step, validIds, type Layout, type Tab } from './order.js'
 import type { Preferences } from './preference.js'
 import { styles } from './styles.js'
 import { defaultTabOrder } from './tab-order.js'
@@ -62,12 +62,20 @@ export function makeSettings({ locale, slots }: Context, store: Preferences, t: 
     const { outer, following, labels, ambiguous, live, valid } = view
     const help = useId()
     const list = useRef<HTMLDivElement>(null)
+    const floating = useRef<HTMLDivElement>(null)
+    const track = useRef<HTMLDivElement>(null)
     const focus = useRef<string | null>(null)
     const [feedback, setFeedback] = useState('')
     const [announcement, announce] = useState('')
+    const [pointerInput, setPointerInput] = useState(false)
     const [drag, setDrag] = useState<Drag | null>(null)
     const source = drag ? outer.indexOf(drag.id) : -1
     const edge = drag ? edgeAt(source, drag.destination) : null
+    const moving = drag && (!drag.pointer || drag.pointer.moving)
+    const detaching = source < 0 && edge !== null ? drag?.id : undefined
+    const grouped = detaching === undefined ? following : following.filter(id => id !== detaching)
+    const proposed = useMemo(() => previewRows(outer, following, drag?.id, drag?.destination),
+      [outer, following, drag?.id, drag?.destination])
 
     function name(id: string) {
       if (id === GAP) return t('gap')
@@ -82,6 +90,10 @@ export function makeSettings({ locale, slots }: Context, store: Preferences, t: 
         const row = [...list.current?.querySelectorAll<HTMLElement>('[data-order-id]') ?? []]
           .find(node => node.dataset.orderId === focus.current)
         row?.querySelector('button')?.focus()
+        if (row && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          row.animate([{ backgroundColor: 'var(--dto-highlight)' }, { backgroundColor: 'transparent' }],
+            { duration: 360, easing: 'ease-out' })
+        }
         focus.current = null
       }
       if (drag) {
@@ -111,21 +123,37 @@ export function makeSettings({ locale, slots }: Context, store: Preferences, t: 
       }
     }, [!!drag])
 
-    useEffect(() => {
+    useLayoutEffect(() => {
       const node = list.current
-      const pointer = drag?.pointer
-      if (!node || !pointer?.moving) return
+      if (!node) return
+      placeRows(node, proposed)
+      const marker = track.current?.querySelector('[data-emphasis]')
+      if (marker && track.current) {
+        const frame = track.current.getBoundingClientRect(), item = marker.getBoundingClientRect()
+        if (item.left < frame.left || item.right > frame.right) {
+          track.current.scrollLeft += item.x + item.width / 2 - frame.x - frame.width / 2
+        }
+      }
+      if (edge === null || drag?.pointer) return
+      // The animated face may still be at the old position. Reveal its destination after sliding.
+      const target = node.querySelector<HTMLElement>('[data-drop]')
+      const reveal = () => target?.scrollIntoView({ block: 'nearest' })
+      reveal()
+      target?.addEventListener('transitionend', reveal)
+      return () => target?.removeEventListener('transitionend', reveal)
+    }, [proposed, edge])
+
+    useLayoutEffect(() => {
+      const node = list.current, pointer = drag?.pointer, label = floating.current
+      if (!node || !pointer?.moving || !label) return
+      const placeLabel = () => followPointer(node, label, pointer.x, pointer.y)
+      placeLabel()
       return autoScroll(node, pointer.y, () => {
+        placeLabel()
         const destination = hitTest(node, source, pointer.x, pointer.y)
         setDrag(current => current?.pointer === pointer && current.destination !== destination ? { ...current, destination } : current)
       })
-    }, [drag?.pointer, source])
-
-    useLayoutEffect(() => {
-      if (edge !== null && !drag?.pointer) {
-        list.current?.querySelector('[data-drop]')?.scrollIntoView({ block: 'nearest' })
-      }
-    }, [edge])
+    }, [drag?.pointer, source, proposed])
 
     function commit(next: readonly string[] | null, id: string | null) {
       setDrag(null)
@@ -136,14 +164,10 @@ export function makeSettings({ locale, slots }: Context, store: Preferences, t: 
       focus.current = id === null ? GAP : live.has(id) || next?.includes(id) ? id : GAP
       if (next === null || id === null) return announce(t('restored'))
       const tab = name(id)
-      if (!next.includes(id)) {
-        const group = [...live.keys()].filter(key => !next.includes(key))
-        const index = group.indexOf(id)
-        const position = index < 0 ? '' : t('position', { tab, n: next.indexOf(GAP) + index + 2 })
-        return announce(`${position} ${t('following', { tab })}`)
-      }
-      const position = t('position', { tab, n: next.indexOf(id) + 1 })
-      announce(id === GAP ? position : `${position} ${t('fixed', { tab })}`)
+      const group = [...live.keys()].filter(key => !next.includes(key))
+      const n = previewRows(next, group).indexOf(id) + 1
+      const position = n ? t('position', { tab, n }) : ''
+      announce(id === GAP ? position : `${position} ${t(next.includes(id) ? 'fixed' : 'following', { tab })}`.trim())
     }
 
     function drop(id: string, destination: number | null) {
@@ -171,7 +195,8 @@ export function makeSettings({ locale, slots }: Context, store: Preferences, t: 
       } else {
         const destination = step(outer, id, drag.destination, event.key === 'ArrowUp' ? -1 : 1)
         setDrag({ id, destination })
-        announce(t('position', { tab, n: destination + 1 }))
+        const n = previewRows(outer, following, id, destination).indexOf(id) + 1
+        announce(t('position', { tab, n }))
       }
     }
 
@@ -206,48 +231,77 @@ export function makeSettings({ locale, slots }: Context, store: Preferences, t: 
       const label = labels.get(id)
       const picked = drag?.id === id
       const status = `${help}-${child ? 'child' : 'row'}-${(child ? following : outer).indexOf(id)}`
-      return <div key={id} data-order-id={id} data-following={child || undefined}
+      return <div key={id} data-order-id={id} data-following={child && id !== detaching || undefined}
+        data-group-end={child && id === grouped.at(-1) || undefined}
         data-unavailable={missing || undefined} data-picked={picked || undefined}>
-        <button type="button" data-order-handle="" aria-label={t('handle', { tab })} aria-describedby={`${status} ${help}`}
-          aria-pressed={picked} onKeyDown={event => keyDown(event, id)} onPointerDown={event => pointerDown(event, id)}
-          onPointerMove={event => pointerMove(event, false)} onPointerUp={event => pointerMove(event, true)}
-          onPointerCancel={event => { if (picked && drag?.pointer?.id === event.pointerId) cancel() }}
-          onLostPointerCapture={() => { if (picked && drag?.pointer) cancel() }} onBlur={() => { if (picked) cancel() }}>
-          <Grip />
-        </button>
-        <span id={status} className="dto-sr">
-          {missing && t('unavailable')} {layout && !gap && t(child ? 'following' : 'fixed', { tab })}
-        </span>
-        <div className="dto-name">
-          {gap ? t('gap') : label}
-          {label && ambiguous.has(label) && <small>{id}</small>}
-          {missing && <small>{t('unavailable')}</small>}
+        <div className="dto-face" data-drop={picked && edge !== null ? '' : undefined}
+          data-floating={picked && drag?.pointer?.moving || undefined}>
+          <button type="button" data-order-handle="" aria-label={t('handle', { tab })} aria-describedby={`${status} ${help}`}
+            aria-pressed={picked} onKeyDown={event => keyDown(event, id)} onPointerDown={event => pointerDown(event, id)}
+            onPointerMove={event => pointerMove(event, false)} onPointerUp={event => pointerMove(event, true)}
+            onPointerCancel={event => { if (picked && drag?.pointer?.id === event.pointerId) cancel() }}
+            onLostPointerCapture={() => { if (picked && drag?.pointer) cancel() }} onBlur={() => { if (picked) cancel() }}>
+            <Grip />
+          </button>
+          <span id={status} className="dto-sr">
+            {missing && t('unavailable')} {layout && !gap && t(child && id !== detaching ? 'following' : 'fixed', { tab })}
+          </span>
+          <div className="dto-name">
+            {gap ? t('gap') : label}
+            {label && ambiguous.has(label) && <small>{id}</small>}
+            {missing && <small>{t('unavailable')}</small>}
+          </div>
+          {gap && grouped.length > 0 && <span className="dto-count" aria-hidden="true">{grouped.length}</span>}
+          {layout && !gap && !child && <button type="button" data-order-follow="" disabled={!!drag} title={t('follow')}
+            aria-label={`${t('follow')} · ${tab}`} onClick={() => commit(outer.filter(key => key !== id), id)}>
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"
+              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 3v4a3 3 0 0 1-3 3H3m3-3-3 3 3 3" /></svg>
+            <span>{t('follow')}</span>
+          </button>}
         </div>
-        {layout && !gap && !child && <button type="button" data-order-follow="" disabled={!!drag}
-          aria-label={`${t('follow')} · ${tab}`} onClick={() => commit(outer.filter(key => key !== id), id)}>
-          {t('follow')}
-        </button>}
       </div>
     }
 
-    return <section data-tab-order="" aria-label={t('title')}>
+    // Explicit focus on pointer down can inherit :focus-visible from an earlier keyboard gesture.
+    return <section data-tab-order="" aria-label={t('title')} data-pointer-input={pointerInput || undefined}
+      onPointerDownCapture={() => setPointerInput(true)} onKeyDownCapture={() => setPointerInput(false)}>
       <style>{styles}</style>
       <div className="dto-tools">
         <div><h3>{t('title')}</h3><p className="dto-hint">{t('help')}</p><p className="dto-keys" id={help}>{t('keys')}</p></div>
-        <button type="button" data-order-reset="" disabled={!layout || !!drag} onClick={() => commit(null, null)}>{t('reset')}</button>
+        <button type="button" data-order-reset="" disabled={!layout || !!drag} onClick={() => commit(null, null)}>
+          <svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.35" fill="none"
+            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.4 2.5V6H6M2.6 6a5.6 5.6 0 1 1 .4 4.9" /></svg>
+          {t('reset')}
+        </button>
       </div>
       <span className="dto-sr" role="status" aria-atomic="true">{announcement}</span>
       {(!valid || feedback) && <p role="alert">{valid ? feedback : t('invalid')}</p>}
-      {valid && <div ref={list} className="dto-list">
-        {outer.map((id, index) => <div key={id} className="dto-block"
-          data-drop={edge === index ? 'before' : edge === outer.length && index === edge - 1 ? 'after' : undefined}>
-          {row(id)}
-          {id === GAP && following.map(item => row(item, true))}
-        </div>)}
-      </div>}
+      {valid && <>
+        <div ref={track} className="dto-track" aria-hidden="true">
+          {proposed.map(id => id === GAP || live.has(id) ? <span key={id} title={name(id)}
+            data-brief={id !== GAP && (labels.get(id)?.length ?? 0) <= 3 || undefined}
+            data-insertion={id === GAP || undefined}
+            data-emphasis={moving && (id === drag.id || drag.id === GAP && following.includes(id)) || undefined}>
+            {id !== GAP && labels.get(id)}
+          </span> : null)}
+        </div>
+        <div className="dto-stage" data-moving={moving || undefined}>
+          <div ref={list} className="dto-list">
+            {outer.map(id => <div key={id} className="dto-block">
+              {row(id)}
+              {id === GAP && following.map(item => row(item, true))}
+            </div>)}
+          </div>
+          {drag?.pointer?.moving && <div ref={floating} data-order-preview="" aria-hidden="true">
+            <Grip /><span>{name(drag.id)}</span>
+            {drag.id === GAP && following.length > 0 && <span className="dto-count">{following.length}</span>}
+          </div>}
+        </div>
+      </>}
     </section>
   }
-  return function Settings({ view }: PluginConfigViewProps) {
+  function Settings({ view }: PluginConfigViewProps) {
     return view === 'page' ? <Editor /> : null
   }
+  return { Settings, Editor }
 }

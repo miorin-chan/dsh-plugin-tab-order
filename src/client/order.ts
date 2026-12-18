@@ -51,6 +51,13 @@ export function move(outer: readonly string[], id: string, destination: number):
   return [...rest.slice(0, destination), id, ...rest.slice(destination)]
 }
 
+/** Flatten the proposed list without reparenting the handle that owns pointer capture. */
+export function previewRows(outer: readonly string[], following: readonly string[], id?: string, destination?: number | null) {
+  const proposed = id !== undefined && destination != null ? move(outer, id, destination) : outer
+  const children = proposed !== outer && id !== GAP ? following.filter(item => item !== id) : following
+  return proposed.flatMap(item => item === GAP ? [GAP, ...children] : [item])
+}
+
 export function step(outer: readonly string[], id: string, destination: number | null, direction: -1 | 1): number {
   const source = outer.indexOf(id)
   if (source < 0 && destination === null) return outer.indexOf(GAP) + (direction === 1 ? 1 : 0)

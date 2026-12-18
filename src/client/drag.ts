@@ -1,5 +1,42 @@
 import { destinationAt } from './order.js'
 
+// Keep row boxes and hit targets in their original coordinates. Only the inner
+// faces slide, so crossing an animated neighbour cannot reverse the move.
+export function placeRows(list: HTMLElement, order: readonly string[]) {
+  const rows = new Map([...list.querySelectorAll<HTMLElement>('[data-order-id]')].map(row => {
+    const { top, height } = row.getBoundingClientRect()
+    return [row.dataset.orderId!, { row, top, height }]
+  }))
+  let y = list.getBoundingClientRect().top
+  for (const id of order) {
+    const item = rows.get(id)
+    if (!item) continue
+    item.row.style.setProperty('--dto-shift', `${y - item.top}px`)
+    y += item.height
+  }
+}
+
+/** The floating label stays in the editor, even when its scroll pane moves. */
+export function followPointer(list: HTMLElement, preview: HTMLElement, x: number, y: number) {
+  const rect = list.getBoundingClientRect()
+  const height = preview.offsetHeight
+  const left = Math.max(0, Math.min(x - rect.left - 17, rect.width - preview.offsetWidth))
+  let top = Math.max(0, Math.min(y - rect.top - height / 2, rect.height - height))
+  // At a valid boundary, settle inside the reserved space instead of covering
+  // the adjacent row. Moving across a tall group still follows the pointer.
+  const row = list.querySelector<HTMLElement>('[data-drop]')?.parentElement
+  if (row) {
+    const box = row.getBoundingClientRect()
+    const start = box.top + parseFloat(row.style.getPropertyValue('--dto-shift')) - rect.top
+    const end = start + box.height
+    const settled = Math.max(start + 3, Math.min(top, end - height - 2))
+    // Gradually release the label as the pointer approaches the next row's midpoint.
+    const outside = Math.max(start - (y - rect.top), y - rect.top - end, 0)
+    top += (settled - top) * Math.max(0, 1 - outside / (height / 2))
+  }
+  preview.style.transform = `translate3d(${left}px, ${top}px, 0)`
+}
+
 /** A block contains one outer row and, for the gap only, all its children. */
 export function hitTest(list: HTMLElement, source: number, x: number, y: number): number | null {
   const bounds = list.getBoundingClientRect()

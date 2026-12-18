@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { destinationAt, displayOrder, edgeAt, GAP, groups, move, parseLayout, step, validIds } from '../src/client/order.ts'
+import { destinationAt, displayOrder, edgeAt, GAP, groups, move, parseLayout, previewRows, step, validIds } from '../src/client/order.ts'
 
 const tab = (id: string) => id === GAP ? null : { id, label: id }
 
@@ -66,4 +66,27 @@ test('keyboard and pointer select the same outer edges for each row and follower
   assert.equal(step(outer, 'c', null, 1), 3)
   assert.equal(step(outer, 'a', null, -1), 0)
   assert.equal(step(outer, 'new', 4, 1), 4)
+})
+
+test('the preview predicts each drop including the marker, followers and unavailable rows', () => {
+  const live = ['installed', 'board', 'a', 'b', 'new']
+  const outer = Object.freeze(['a', GAP, 'missing', 'b', 'installed'])
+  const following = Object.freeze(['board', 'new'])
+  const original = ['a', GAP, 'board', 'new', 'missing', 'b', 'installed']
+  assert.deepEqual(previewRows(outer, following), original)
+  for (const id of original) {
+    for (const invalid of [null, -1, outer.length + 1]) {
+      assert.deepEqual(previewRows(outer, following, id, invalid), original)
+    }
+    for (let edge = 0; edge <= outer.length; edge++) {
+      const destination = destinationAt(outer.indexOf(id), edge)
+      const projected = previewRows(outer, following, id, destination)
+      assert.deepEqual([...projected].sort(), [...original].sort())
+      const saved = move(outer, id, destination).map(tab)
+      assert.deepEqual(projected.filter(key => live.includes(key)), displayOrder(saved, live))
+      assert.equal(projected.indexOf(GAP), saved.indexOf(null))
+    }
+  }
+  assert.deepEqual(previewRows(outer, following, 'board', 1), ['a', 'board', GAP, 'new', 'missing', 'b', 'installed'])
+  assert.deepEqual(previewRows(['a', GAP], [], GAP, 0), [GAP, 'a'])
 })

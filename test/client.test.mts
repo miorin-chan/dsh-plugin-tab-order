@@ -13,7 +13,7 @@ globalThis.window = Object.assign(new EventTarget(), { __ModuleLoader__: { load(
 await import('../client.js')
 assert.equal(registration.id, `@miorin/${ns}`)
 const plugin = registration.factory(name => {
-  assert.ok(['react', 'react/jsx-runtime'].includes(name), `unexpected external ${name}`)
+  assert.ok(['react', 'react/jsx-runtime', 'react-dom'].includes(name), `unexpected external ${name}`)
   return load(name)
 })
 
@@ -102,6 +102,8 @@ function setup(t, initial: string | null = null) {
     alert: () => tree.root.findAllByProps({ role: 'alert' })[0]?.children[0],
     ids: () => tree.root.findAll(node => node.props['data-order-id'] !== undefined).map(item => item.props['data-order-id']),
     row, handle,
+    status: () => tree.root.findByProps({ role: 'status' }).children.join(''),
+    count: () => tree.root.findAllByProps({ className: 'dto-count' })[0]?.children[0],
     reset: () => act(async () => tree.root.findByProps({ 'data-order-reset': '' }).props.onClick()),
     follow: id => act(async () => row(id).findByProps({ 'data-order-follow': '' }).props.onClick()),
     async press(id, ...keys) {
@@ -194,4 +196,27 @@ test('bad storage, changed slots and conflicts do not destroy preferences or ins
   await ui.external(null)
   assert.equal(ui.css(), '')
   assert.equal(ui.writes(), 0)
+})
+
+test('keyboard preview detaches the last child, counts visible rows and restores the group on Escape', async t => {
+  const ui = setup(t, '[null,{"id":"installed","label":"Installed"}]')
+  await ui.open()
+  assert.equal(ui.count(), '2')
+  await ui.press('last', ' ', 'ArrowDown')
+  assert.equal(ui.count(), '1')
+  assert.equal(ui.row('last').props['data-following'], undefined)
+  assert.equal(ui.row('first').props['data-group-end'], true)
+  assert.match(ui.status(), /第 3 位/)
+  await act(async () => { window.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' })) })
+  assert.equal(ui.row('last').props['data-group-end'], true)
+  assert.equal(ui.count(), '2')
+  assert.equal(ui.writes(), 0)
+  await ui.press('last', ' ', 'ArrowDown', 'Enter')
+  assert.match(ui.status(), /第 3 位/)
+  await ui.press('first', ' ', 'ArrowUp')
+  assert.equal(ui.count(), undefined)
+  assert.equal(ui.row('first').props['data-group-end'], undefined)
+  await ui.press('first', 'Enter')
+  assert.deepEqual(ui.ids(), ['first', '', 'last', 'installed'])
+  assert.equal(ui.writes(), 2)
 })

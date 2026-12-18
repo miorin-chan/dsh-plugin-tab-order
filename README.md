@@ -7,14 +7,19 @@ Your default tab stays the same.
 
 ## Arrange tabs
 
-Open **Plugin Modular Improvement Plan** in **Plugins**, then enable and expand **Plugin tab order**.
-For a standalone install, open **Plugin tab order** directly.
-Drag a row by its handle. The list runs from top to bottom in the same order the tabs appear from left to right.
+On the **Plugins** page, select the opposing arrows at the right of the tabs to open **Plugin tab order**.
+Closing the dialog keeps you on the same tab.
+You can also expand this member in **Plugin Modular Improvement Plan** or open the plugin’s details
+for a standalone install.
+
+Drag a row by its handle. Other rows make space, and the preview above the list shows the resulting tab order.
+Drop to save or press Esc to cancel.
+With reduced motion enabled, the preview and drop position remain visible.
 
 To keep a tab on the far right, put its row last and drag **New tabs go here** just above it.
 New tabs appear indented under the dashed line and move with it.
 Drag a tab out of the group to place it separately.
-Choose **Group with new tabs** to put it back.
+Select the bent arrow at the end of its row, **Group with new tabs**, to put it back.
 
 With the handle focused, press Space to pick up a row, Up or Down to move it, and Enter or Space to drop it.
 Press Esc to cancel.
