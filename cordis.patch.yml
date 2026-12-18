@@ -1,0 +1,5 @@
+# Activates the bundle. The Host half is inert; the Client half ships through
+# package.json `dsh.client` and carries Plugin tab order.
+- insert:
+    - id: dsh-plugin-tab-order
+      name: '@miorin/dsh-plugin-tab-order'

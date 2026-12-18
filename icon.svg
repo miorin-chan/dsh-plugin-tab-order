@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="dsh-plugin-tab-order-tabs" x1="9" y1="7" x2="25" y2="19" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#76A6FF"/>
+      <stop offset="1" stop-color="#5369D8"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#dsh-plugin-tab-order-tabs)">
+    <path d="M6.5 17v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4zm17 0v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4z" opacity=".7"/>
+    <path d="M14.5 17V9.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V17z"/>
+  </g>
+  <path d="M7.5 24h21m-17-4-4 4 4 4m13-8 4 4-4 4" stroke="#5267D1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

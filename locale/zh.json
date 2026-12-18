@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "插件页签排序",
+    "description": "在设置列表中拖动各行，调整插件页的页签顺序，指定新页签出现的位置。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}
