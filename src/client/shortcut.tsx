@@ -36,7 +36,7 @@ const shortcutStyles = `
   outline-offset: -2px;
 }
 [data-order-dialog] {
-  box-sizing: border-box; padding: 0; margin: auto; inset: 0; width: min(460px, 100vw - 28px);
+  box-sizing: border-box; padding: 0; margin: auto; inset: 0; width: min(520px, 100vw - 28px);
   max-width: none; max-height: calc(100dvh - 2 * max(18px, var(--dsh-frame-overlay-top, 24px)));
   pointer-events: auto; overflow: hidden; border: none; border-radius: var(--dsw-radius-panel, 16px);
   background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary);

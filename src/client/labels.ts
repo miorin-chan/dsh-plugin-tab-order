@@ -26,7 +26,7 @@ export const LABELS = {
     follow: '跟随插入位置',
     reset: '恢复默认',
     handle: '移动 {tab}',
-    keys: '按空格键拿起，用上下方向键调整位置，按回车键或空格键放下，按 Esc 取消。',
+    keys: '按空格键拿起，用上下键移动，按回车或空格键放下，按 Esc 取消。',
     picked: '已拿起 {tab}。',
     position: '{tab} 位于第 {n} 位。',
     following: '{tab} 跟随插入位置。',
