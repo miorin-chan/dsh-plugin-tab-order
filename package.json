@@ -1,7 +1,6 @@
 {
   "name": "@miorin/dsh-plugin-tab-order",
   "version": "0.1.0",
-  "private": true,
   "license": "MIT",
   "description": "Drag tabs to reorder them and choose where new tabs appear.",
   "type": "module",
@@ -31,7 +30,8 @@
     "docs/README.md",
     "docs/DETAIL.*.md",
     "README.zh.md",
-    "DESIGN.md"
+    "DESIGN.md",
+    "CHANGELOG.md"
   ],
   "engines": {
     "dsh": ">=0.3.0-rc.4 <0.3.1-0"
@@ -72,5 +72,17 @@
     "react-dom": "19.3.1",
     "react-test-renderer": "19.3.1",
     "typescript": "5.7.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/miorin-chan/dsh-plugin-tab-order.git"
+  },
+  "homepage": "https://github.com/miorin-chan/dsh-plugin-tab-order#readme",
+  "bugs": {
+    "url": "https://github.com/miorin-chan/dsh-plugin-tab-order/issues"
   }
 }
