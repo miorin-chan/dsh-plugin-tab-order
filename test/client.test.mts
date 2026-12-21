@@ -59,7 +59,7 @@ function setup(t, initial: string | null = null) {
   const editor = slots.get('plugins.bundle.config'), overlay = slots.get('shell.overlay')
   assert.equal(editor.options.key, `@miorin/${ns}`)
   assert.equal(overlay.options.id, 'miorin.plugin-tab-order')
-  assert.ok(overlay.options.priority < -1000)
+  assert.ok(overlay.options.priority < -1100)
   const labels = dictionaries.get(ns)
   assert.equal(Object.keys(labels).length, 8)
   for (const dictionary of Object.values(labels)) {
@@ -119,6 +119,26 @@ function setup(t, initial: string | null = null) {
     }),
   }
 }
+
+test('Universe leads by default and after reset, while a manual order survives reloads', async t => {
+  const ui = setup(t)
+  const universe = 'dsh-atlas-universe', modules = 'dsh-atlas-atlas', dev = 'dsh-atlas-dev'
+  await ui.change([universe, modules, dev, 'discover'])
+  await ui.open()
+  await ui.showStrip()
+  const defaults = [universe, modules, dev, 'installed', 'discover', '']
+  assert.deepEqual(ui.ids(), defaults)
+  assert.ok(ui.css().includes(':nth-child(3) { order: 0;'))
+  assert.equal(ui.writes(), 0)
+  await ui.press(universe, ' ', 'ArrowDown', 'Enter')
+  await ui.change([modules, dev, 'discover'])
+  await ui.change([universe, modules, dev, 'discover'])
+  assert.deepEqual(ui.ids(), [modules, universe, dev, 'installed', 'discover', ''])
+  assert.ok(ui.css().includes(':nth-child(3) { order: 1;'))
+  await ui.reset()
+  assert.deepEqual(ui.ids(), defaults)
+  assert.equal(ui.value(), null)
+})
 
 test('the standalone editor and strip agree without an Atlas tab, including a label change and two returns', async t => {
   const ui = setup(t)
