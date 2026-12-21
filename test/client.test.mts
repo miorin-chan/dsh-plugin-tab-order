@@ -122,18 +122,18 @@ function setup(t, initial: string | null = null) {
 
 test('Universe leads by default and after reset, while a manual order survives reloads', async t => {
   const ui = setup(t)
-  const universe = 'dsh-atlas-universe', modules = 'dsh-atlas-atlas', dev = 'dsh-atlas-dev'
-  await ui.change([universe, modules, dev, 'discover'])
+  const universe = 'dsh-atlas-universe', dev = 'dsh-atlas-dev'
+  await ui.change([universe, dev, 'discover'])
   await ui.open()
   await ui.showStrip()
-  const defaults = [universe, modules, dev, 'installed', 'discover', '']
+  const defaults = [universe, dev, 'installed', 'discover', '']
   assert.deepEqual(ui.ids(), defaults)
   assert.ok(ui.css().includes(':nth-child(3) { order: 0;'))
   assert.equal(ui.writes(), 0)
   await ui.press(universe, ' ', 'ArrowDown', 'Enter')
-  await ui.change([modules, dev, 'discover'])
-  await ui.change([universe, modules, dev, 'discover'])
-  assert.deepEqual(ui.ids(), [modules, universe, dev, 'installed', 'discover', ''])
+  await ui.change([dev, 'discover'])
+  await ui.change([universe, dev, 'discover'])
+  assert.deepEqual(ui.ids(), [dev, universe, 'installed', 'discover', ''])
   assert.ok(ui.css().includes(':nth-child(3) { order: 1;'))
   await ui.reset()
   assert.deepEqual(ui.ids(), defaults)
