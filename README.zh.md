@@ -27,7 +27,6 @@
 
 ## 安装
 
-适用于 DeepSeek Harness `>=0.3.0-rc.4 <0.3.1-0`。
 单独安装时，在源码目录运行 `pnpm install --frozen-lockfile`，再从 **插件 → 添加插件** 选择该目录。
 同一配置中只保留一种安装方式。
 

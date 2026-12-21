@@ -32,7 +32,6 @@ Disabling the plugin keeps your order.
 
 ## Install
 
-Requires DeepSeek Harness `>=0.3.0-rc.4 <0.3.1-0`.
 For a standalone install, run `pnpm install --frozen-lockfile` in this checkout,
 then select it in **Plugins → Add plugin**.
 Use only one installation per profile.
