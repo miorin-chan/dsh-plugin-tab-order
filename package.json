@@ -1,6 +1,6 @@
 {
   "name": "@miorin/dsh-plugin-tab-order",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "Drag tabs to reorder them and choose where new tabs appear.",
   "type": "module",

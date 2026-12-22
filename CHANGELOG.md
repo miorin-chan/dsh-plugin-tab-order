@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 — 2026-12-22
 
 - Noted on the detail page that these settings are saved only in the current browser or desktop app.
 - Renamed the plugin in Chinese to 插件标签页排序, and use 标签页 for tabs throughout, as DSH does.
+- Place Atlas Universe first in the default plugin tab order, drop the retired `dsh-atlas-atlas` tab,
+  and expose the native switch to Atlas.
 
 ## 0.1.0 — 2026-12-19
 
