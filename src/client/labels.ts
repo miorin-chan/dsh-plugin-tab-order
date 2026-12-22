@@ -2,6 +2,7 @@ export const LABELS = {
   en: {
     title: 'Plugin tab order',
     help: 'Drag the handles on the left. Move the dashed row to move the group, or drag a tab out to place it separately.',
+    localOnly: 'Saved only in this browser or desktop app. Other devices keep their own settings.',
     gap: 'New tabs go here',
     unavailable: 'Temporarily unavailable',
     follow: 'Group with new tabs',
@@ -21,6 +22,7 @@ export const LABELS = {
   zh: {
     title: '插件页签排序',
     help: '拖动左侧手柄排序。拖动虚线可移动整组，拖出页签可单独排列。',
+    localOnly: '仅保存在当前浏览器或桌面端，其他设备需另行设置。',
     gap: '新页签插入位置',
     unavailable: '暂不可用',
     follow: '跟随插入位置',
@@ -40,6 +42,7 @@ export const LABELS = {
   ja: {
     title: 'プラグインのタブ順序',
     help: '左のハンドルで並べ替えます。破線の行でグループ全体を移動し、タブを外にドラッグすると個別に配置できます。',
+    localOnly: 'このブラウザーまたはデスクトップアプリにのみ保存されます。他のデバイスでは個別に設定してください。',
     gap: '新しいタブの挿入位置',
     unavailable: '一時的に利用できません',
     follow: '新しいタブと一緒に移動',
@@ -59,6 +62,7 @@ export const LABELS = {
   de: {
     title: 'Reihenfolge der Plugin-Tabs',
     help: 'Ziehen Sie am Griff links. Die gestrichelte Zeile verschiebt die Gruppe. Ziehen Sie einen Tab heraus, um ihn einzeln anzuordnen.',
+    localOnly: 'Nur in diesem Browser oder dieser Desktop-App gespeichert. Andere Geräte behalten ihre eigenen Einstellungen.',
     gap: 'Hier erscheinen neue Tabs',
     unavailable: 'Vorübergehend nicht verfügbar',
     follow: 'Mit neuen Tabs gruppieren',
@@ -78,6 +82,7 @@ export const LABELS = {
   es: {
     title: 'Orden de las pestañas de plugins',
     help: 'Usa los tiradores de la izquierda. Mueve la fila discontinua para desplazar el grupo o saca una pestaña para colocarla por separado.',
+    localOnly: 'Se guarda solo en este navegador o aplicación de escritorio. Los demás dispositivos conservan sus propios ajustes.',
     gap: 'Aquí van las pestañas nuevas',
     unavailable: 'No disponible temporalmente',
     follow: 'Agrupar con las nuevas',
@@ -97,6 +102,7 @@ export const LABELS = {
   fr: {
     title: 'Ordre des onglets de plugins',
     help: 'Utilisez les poignées à gauche. Déplacez la ligne en pointillés pour déplacer le groupe ou sortez un onglet pour le placer séparément.',
+    localOnly: 'Enregistré uniquement dans ce navigateur ou cette application de bureau. Les autres appareils gardent leurs propres paramètres.',
     gap: 'Nouveaux onglets ici',
     unavailable: 'Temporairement indisponible',
     follow: 'Grouper avec les nouveaux onglets',
@@ -116,6 +122,7 @@ export const LABELS = {
   pt: {
     title: 'Ordem das abas de plugins',
     help: 'Use as alças à esquerda. Mova a linha tracejada para mover o grupo ou arraste uma aba para fora para posicioná-la separadamente.',
+    localOnly: 'Salvo somente neste navegador ou aplicativo para computador. Outros dispositivos mantêm as próprias configurações.',
     gap: 'Novas abas entram aqui',
     unavailable: 'Temporariamente indisponível',
     follow: 'Agrupar com as novas abas',
@@ -135,6 +142,7 @@ export const LABELS = {
   ru: {
     title: 'Порядок вкладок на странице плагинов',
     help: 'Перетаскивайте строки за маркеры слева. Пунктирная строка перемещает всю группу. Вынесите вкладку из группы, чтобы задать ей своё место.',
+    localOnly: 'Сохраняется только в этом браузере или приложении для компьютера. На других устройствах свои настройки.',
     gap: 'Место для новых вкладок',
     unavailable: 'Временно недоступно',
     follow: 'В группу новых вкладок',

@@ -267,7 +267,7 @@ export function makeSettings({ locale, slots }: Context, store: Preferences, t: 
       onPointerDownCapture={() => setPointerInput(true)} onKeyDownCapture={() => setPointerInput(false)}>
       <style>{styles}</style>
       <div className="dto-tools">
-        <div><h3>{t('title')}</h3><p className="dto-hint">{t('help')}</p><p className="dto-keys" id={help}>{t('keys')}</p></div>
+        <div><h3>{t('title')}</h3><p className="dto-hint">{t('help')}</p><p className="dto-hint">{t('localOnly')}</p><p className="dto-keys" id={help}>{t('keys')}</p></div>
         <button type="button" data-order-reset="" disabled={!layout || !!drag} onClick={() => commit(null, null)}>
           <svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.35" fill="none"
             strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.4 2.5V6H6M2.6 6a5.6 5.6 0 1 1 .4 4.9" /></svg>
