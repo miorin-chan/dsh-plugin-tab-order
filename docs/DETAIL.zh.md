@@ -1,1 +1,1 @@
-想让某个页签始终排在最后？把虚线拖到它的正上方，以后新页签就会出现在它前面。
+[查看使用指南](https://github.com/miorin-chan/dsh-plugin-tab-order/blob/main/README.zh.md)

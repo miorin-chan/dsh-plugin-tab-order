@@ -1,7 +1,6 @@
 {
   "meta": {
-    "title": "Orden de las pestañas de plugins",
-    "description": "Arrastra las filas en los ajustes para ordenar las pestañas de la página de plugins y elegir dónde aparecen las nuevas.",
-    "detail": "docs/DETAIL.es.md"
+    "title": "Orden de las pestañas de complementos",
+    "description": "Arrastre las pestañas de la página de complementos para ordenarlas y elija dónde aparecen las nuevas."
   }
 }

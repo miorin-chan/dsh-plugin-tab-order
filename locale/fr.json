@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "Ordre des onglets de plugins",
-    "description": "Faites glisser les lignes dans les réglages pour réorganiser les onglets de la page des plugins et choisir où apparaissent les nouveaux.",
-    "detail": "docs/DETAIL.fr.md"
+    "description": "Réorganisez par glisser-déposer les onglets de la page des plugins et choisissez où apparaissent les nouveaux."
   }
 }

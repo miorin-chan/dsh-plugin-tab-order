@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "Reihenfolge der Plugin-Tabs",
-    "description": "Verschieben Sie die Zeilen in den Einstellungen, um die Tabs der Plugin-Seite anzuordnen und den Platz für neue Tabs festzulegen.",
-    "detail": "docs/DETAIL.de.md"
+    "description": "Ordnen Sie die Tabs der Plugin-Seite per Ziehen neu an und legen Sie fest, wo neue Tabs erscheinen."
   }
 }

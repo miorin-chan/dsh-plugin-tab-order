@@ -1,7 +1,6 @@
 {
   "meta": {
-    "title": "Ordem das abas de plugins",
-    "description": "Arraste as linhas nas configurações para ordenar as abas da página de plugins e escolher onde as novas abas aparecem.",
-    "detail": "docs/DETAIL.pt.md"
+    "title": "Ordem das abas de plug-ins",
+    "description": "Arraste para reordenar as abas da página de plug-ins e escolha onde as novas aparecem."
   }
 }

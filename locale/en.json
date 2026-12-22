@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Plugin tab order",
-    "description": "Drag rows in the settings to reorder the tabs on the Plugins page and choose where new tabs appear.",
-    "detail": "docs/DETAIL.en.md"
+    "description": "Reorder the tabs on the Plugins page by dragging, and choose where new tabs appear.",
+    "detail": "docs/DETAIL.md"
   }
 }
