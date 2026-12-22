@@ -9,8 +9,7 @@ Your default tab stays the same.
 
 On the **Plugins** page, select the opposing arrows at the right of the tabs to open **Plugin tab order**.
 Closing the dialog keeps you on the same tab.
-You can also expand this member in **Plugin Modular Improvement Plan** or open the plugin’s details
-for a standalone install.
+You can also arrange tabs on this plugin’s detail page.
 
 Drag a row by its handle. Other rows make space, and the preview above the list shows the resulting tab order.
 Drop to save or press Esc to cancel.
