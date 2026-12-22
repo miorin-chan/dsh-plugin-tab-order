@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "插件页签排序",
+    "title": "插件标签页排序",
     "description": "拖动调整插件页标签页的顺序，并指定新标签页出现的位置。",
     "detail": "docs/DETAIL.zh.md"
   }

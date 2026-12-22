@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Noted on the detail page that these settings are saved only in the current browser or desktop app.
+- Renamed the plugin in Chinese to 插件标签页排序, and use 标签页 for tabs throughout, as DSH does.
 
 ## 0.1.0 — 2026-12-19
 
