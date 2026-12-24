@@ -11,7 +11,8 @@ const shortcutStyles = `
 }
 [data-order-action] {
   display: grid; place-items: center end; flex: none; position: sticky; right: 0; z-index: 1;
-  width: var(--dto-action-width); background: var(--dsw-alias-bg-base); pointer-events: auto;
+  /* The first 4px stay clear for the focus ring of the tab next to it. */
+  width: var(--dto-action-width); background: linear-gradient(to right, transparent 4px, var(--dsw-alias-bg-base) 4px); pointer-events: auto;
   -webkit-app-region: no-drag;
 }
 [data-order-open], [data-order-close] {

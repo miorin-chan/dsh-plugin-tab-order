@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Show the line DSH 0.4 draws below the selected tab, and the whole keyboard focus ring.
+  The scrolling tab strip used to cut them off.
+
 ## 0.1.1 — 2026-12-22
 
 - Noted on the detail page that these settings are saved only in the current browser or desktop app.
