@@ -1,78 +1,66 @@
 import assert from 'node:assert/strict'
-import { createRequire } from 'node:module'
 import test from 'node:test'
+import {
+  assertEightLocaleParity,
+  createMemoryStorage,
+  createTestContext,
+  loadClientBundle,
+} from '@miorin/dsh-plugin-test-kit'
 import { createElement } from 'react'
 import { act, create } from 'react-test-renderer'
 
-const load = createRequire(import.meta.url)
 const ns = 'dsh-plugin-tab-order'
 const key = `@miorin/${ns}/layout`
-let registration
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
-globalThis.window = Object.assign(new EventTarget(), { __ModuleLoader__: { load(entry) { registration = entry } } })
-await import('../client.js')
-assert.equal(registration.id, `@miorin/${ns}`)
-const plugin = registration.factory(name => {
-  assert.ok(['react', 'react/jsx-runtime', 'react-dom'].includes(name), `unexpected external ${name}`)
-  return load(name)
+const loaded = loadClientBundle(new URL('../client.js', import.meta.url), {
+  expectedId: `@miorin/${ns}`,
 })
+assert.ok(loaded.requiredModules.every(name => ['react', 'react/jsx-runtime', 'react-dom'].includes(name)),
+  `unexpected externals: ${loaded.requiredModules.join(', ')}`)
+const plugin = loaded.plugin
 
 function setup(t, initial: string | null = null) {
   globalThis.window = new EventTarget()
-  const effects = [], listeners = new Set<() => void>()
-  const slots = new Map(), dictionaries = new Map()
-  let raw = initial, writes = 0, blocked = false, revision = 0, locale = 'zh'
-  let tabs = ['first', 'last']
-  const subscribe = notify => { listeners.add(notify); return () => listeners.delete(notify) }
+  let blocked = false, priorWrites = 0
+  let tabDisposers: (() => void)[] = []
   const on = t.mock.method(window, 'addEventListener')
   const off = t.mock.method(window, 'removeEventListener')
-  function put(name, value) {
-    assert.equal(name, key)
-    if (blocked) throw new Error('quota exceeded')
-    writes++
-    raw = value
+  const makeStorage = (value: string | null) => {
+    const next = createMemoryStorage(value === null ? undefined : { [key]: value }, {
+      onMutate({ key: changed }) { assert.equal(changed, key) },
+    })
+    next.setBlocked({ write: blocked })
+    return next
   }
-  window.localStorage = { getItem: name => { assert.equal(name, key); return raw }, setItem: put, removeItem: name => put(name, null) }
-  const ctx = {
-    effect(install) { effects.push(install()) },
-    slots: {
-      getVersion: () => revision, subscribe: (name, notify) => subscribe(notify),
-      entries(name) {
-        assert.equal(name, 'plugins.tab')
-        return tabs.map(id => ({ options: { id, label: () => `${id}-${locale}` } }))
-      },
-      inject(name, install) { return install() },
-      register(options, component) {
-        assert.ok(!slots.has(options.name))
-        slots.set(options.name, { options, component })
-        return () => slots.delete(options.name)
-      },
-    },
-    locale: {
-      getSnapshot: () => ({ revision }), subscribe,
-      register(name, labels) { dictionaries.set(name, labels); return () => dictionaries.delete(name) },
-      bind: name => (id, params) => name === ns
-        ? dictionaries.get(ns)[locale][id].replace(/\{(\w+)\}/g, (_, param) => params[param]) : `installed-${locale}`,
-    },
+  let storage = makeStorage(initial)
+  window.localStorage = storage
+  const ctx = createTestContext({ activeLocale: 'zh' })
+  const disposePluginManagerLocale = ctx.locale.register('pluginManager', {
+    zh: { installedTab: 'installed-zh' },
+    en: { installedTab: 'installed-en' },
+  })
+  const setTabs = (next: string[]) => {
+    for (const dispose of tabDisposers) dispose()
+    tabDisposers = next.map(id => ctx.slots.register(
+      { name: 'plugins.tab', id, label: () => `${id}-${ctx.locale.getSnapshot().active}` },
+      () => null,
+    ))
   }
+  setTabs(['first', 'last'])
   plugin.apply(ctx)
-  const editor = slots.get('plugins.bundle.config'), overlay = slots.get('shell.overlay')
+  const editor = ctx.slots.require('plugins.bundle.config')
+  const overlay = ctx.slots.require('shell.overlay')
   assert.equal(editor.options.key, `@miorin/${ns}`)
   assert.equal(overlay.options.id, 'miorin.plugin-tab-order')
-  assert.ok(overlay.options.priority < -1100)
-  const labels = dictionaries.get(ns)
-  assert.equal(Object.keys(labels).length, 8)
-  for (const dictionary of Object.values(labels)) {
-    assert.deepEqual(Object.keys(dictionary).sort(), Object.keys(labels.en).sort())
-    for (const [id, text] of Object.entries(dictionary)) {
-      assert.deepEqual(text.match(/\{\w+\}/g)?.sort(), labels.en[id].match(/\{\w+\}/g)?.sort())
-    }
-  }
+  assert.ok((overlay.options.priority as number) < -1100)
+  assertEightLocaleParity(ctx.locale.getNamespace(ns))
   let tree, strip
   t.after(async () => {
     await act(async () => { tree?.unmount(); strip?.unmount() })
-    for (const dispose of effects.reverse()) dispose()
-    assert.equal(slots.size + dictionaries.size + listeners.size, 0)
+    disposePluginManagerLocale()
+    ctx.disposeSync()
+    ctx.assertClean()
+    assert.deepEqual(Object.keys(storage.snapshot()).filter(name => name !== key), [])
     const released = new Map(off.mock.calls.map(({ arguments: [name, fn, capture] }) => [fn, [name, capture]]))
     assert.equal(off.mock.callCount(), on.mock.callCount())
     for (const { arguments: [name, fn, capture] } of on.mock.calls) {
@@ -98,7 +86,9 @@ function setup(t, initial: string | null = null) {
       await act(async () => { strip = create(createElement(overlay.component, { usePanelInfo: fn => fn({ activePanelId: 'plugins' }) })) })
     },
     css: () => strip.toJSON()?.children.join('') ?? '',
-    writes: () => writes, value: () => raw, block(value) { blocked = value },
+    writes: () => priorWrites + storage.writes,
+    value: () => storage.getItem(key),
+    block(value: boolean) { blocked = value; storage.setBlocked({ write: value }) },
     alert: () => tree.root.findAllByProps({ role: 'alert' })[0]?.children[0],
     ids: () => tree.root.findAll(node => node.props['data-order-id'] !== undefined).map(item => item.props['data-order-id']),
     row, handle,
@@ -109,12 +99,14 @@ function setup(t, initial: string | null = null) {
     async press(id, ...keys) {
       for (const key of keys) await act(async () => handle(id).props.onKeyDown({ key, nativeEvent: {}, preventDefault() {}, stopPropagation() {} }))
     },
-    change: (next, lang = locale) => act(async () => {
-      tabs = next; locale = lang; revision++
-      for (const listener of listeners) listener()
+    change: (next: string[], lang = ctx.locale.getSnapshot().active) => act(async () => {
+      setTabs(next)
+      ctx.locale.setLocale(lang)
     }),
-    external: value => act(async () => {
-      raw = value
+    external: (value: string | null) => act(async () => {
+      priorWrites += storage.writes
+      storage = makeStorage(value)
+      window.localStorage = storage
       window.dispatchEvent(Object.assign(new Event('storage'), { key }))
     }),
   }
