@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 — 2026-12-26
 
 - Show the line DSH 0.4 draws below the selected tab, and the whole keyboard focus ring.
   The scrolling tab strip used to cut them off.
