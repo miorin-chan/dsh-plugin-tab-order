@@ -1,35 +1,35 @@
+import {
+  createPreferenceField,
+  type PreferenceCodec,
+  type PreferenceStorageLike,
+} from '@miorin/dsh-client-preferences/storage'
 import { parseLayout, type Layout } from './order.js'
 
 export const key = '@miorin/dsh-plugin-tab-order/layout'
 
+const layoutCodec: PreferenceCodec<Layout | null> = {
+  parse: parseLayout,
+  format: next => (next === null ? null : JSON.stringify(next)),
+  equals: (left, right) => Object.is(left, right) || JSON.stringify(left) === JSON.stringify(right),
+}
+
 /** The editor and the overlay are separate slot trees, but must commit atomically. */
-export function preferences(getStorage: () => Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>) {
-  const listeners = new Set<() => void>()
-  function read() {
-    try { return parseLayout(getStorage().getItem(key)) } catch { return null }
-  }
-  let current = read()
-  function update(next: Layout | null) {
-    current = next
-    for (const listener of listeners) listener()
-  }
+export function preferences(getStorage: () => PreferenceStorageLike | undefined) {
+  const field = createPreferenceField<Layout | null>({
+    key,
+    codec: layoutCodec,
+    storage: getStorage,
+    onWriteFailure: 'keep',
+    listenStorage: false,
+  })
   return {
-    getSnapshot: () => current,
-    subscribe(listener: () => void) {
-      listeners.add(listener)
-      return () => { listeners.delete(listener) }
-    },
+    getSnapshot: field.getSnapshot,
+    subscribe: field.subscribe,
     onStorage(event: StorageEvent) {
-      if (event.key === key || event.key === null) update(read())
+      if (event.key === key || event.key === null) field.sync()
     },
-    save(next: Layout | null): boolean {
-      try {
-        if (next === null) getStorage().removeItem(key)
-        else getStorage().setItem(key, JSON.stringify(next))
-      } catch { return false }
-      update(next)
-      return true
-    },
+    save: field.set,
+    sync: field.sync,
   }
 }
 

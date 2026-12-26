@@ -1,10 +1,11 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import { watchStorageKeys } from '@miorin/dsh-client-preferences/storage'
 import { useMemo, useSyncExternalStore } from 'react'
 import { LABELS } from './labels.js'
 import { displayOrder } from './order.js'
-import { preferences } from './preference.js'
+import { key, preferences } from './preference.js'
 import { makeSettings } from './settings.js'
 import { makeShortcut } from './shortcut.js'
 import { defaultTabOrder, registerTabOrder } from './tab-order.js'
@@ -23,10 +24,7 @@ export function apply(ctx: Context): void {
   ctx.effect(() => ctx.locale.register(NS, LABELS), `${NS}: dictionaries`)
   const t = ctx.locale.bind(NS)
   const { Settings, Editor } = makeSettings(ctx, store, t)
-  ctx.effect(() => {
-    window.addEventListener('storage', store.onStorage)
-    return () => window.removeEventListener('storage', store.onStorage)
-  }, `${NS}: storage`)
+  ctx.effect(() => watchStorageKeys([key], () => store.sync()), `${NS}: storage`)
   ctx.effect(() => ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
     name: 'plugins.bundle.config', key: `@miorin/${NS}`,
   }, Settings)), `${NS}: settings`)
